@@ -1,0 +1,64 @@
+LEVEL 2  REACTING FILM (ANSYS Fluent)
+  film 150 mm x 0.2 mm, Re = 26.7, surface velocity 0.0991 m/s, contact time 1.51 s
+  interface CO2: mass fraction 1.4e-04 = 3.213e-03 kmol/m3
+  no reaction: k_L0 = 3.512e-05 m/s   Higbie 3.552e-05 (-1.1%)   independent FV 3.512e-05 (+0.0%)
+  Case A, fresh MEA (alpha = 0): k_L,eff = 8.127e-03 m/s, E = 231.4, Ha = 281.0
+      DeCoursey E = 225.8 (E_inf 636), CFD/DeCoursey = 1.025;  Danckwerts (no depletion) E = 281.0
+      sqrt(D k2 [MEA]) = 9.868e-03 m/s;  independent FV 8.126e-03 (+0.0%)
+  Case B, lean MEA (alpha = 0.20): k_L,eff = 5.952e-03 m/s, E = 169.5, Ha = 217.5
+      DeCoursey E = 164.3 (E_inf 382), CFD/DeCoursey = 1.031;  Danckwerts (no depletion) E = 217.5
+      sqrt(D k2 [MEA]) = 7.640e-03 m/s;  independent FV 5.952e-03 (+0.0%)
+  mesh check (first cell halved, independent FV): +0.11% in k_L,eff
+  CFD/DeCoursey ratio carried into the absorber: r_CFD = 1.028
+
+LEVEL 1  PACKED ABSORBER (Python, shooting BVP)
+  gas 13% CO2, 0.03 kmol/(m2 s) = 0.77 m/s;  30 wt% MEA, lean loading 0.2;  L/G = 5.3 kg/kg
+  Onda: a_w = 104.9 m2/m3, k_L = 5.669e-05 m/s, k_G = 1.323e-05 kmol/(m2 s kPa)
+  gas velocity is about 65% of flooding (estimate)
+  [Onda correlation, physical absorption (E = 1)]
+      90% capture would need 424 m of packing (capture at 60 m: 26.4%)
+      K_G*a = 1.485e-06 kmol/(m3 s kPa)
+      capture at Z = 4 m: 2.0%
+  [Onda + fast-reaction theory (E = Ha, no MEA depletion)]
+      height for 90% capture: 3.93 m (direct integration 3.93 m)
+      K_G*a: lean end 1.753e-04, rich end 1.291e-04, column average 1.602e-04 kmol/(m3 s kPa);  rich loading 0.349
+      capture at Z = 4 m: 90.4%
+  [Onda + CFD-verified enhancement (with MEA depletion)]
+      height for 90% capture: 4.15 m (direct integration 4.15 m)
+      K_G*a: lean end 1.753e-04, rich end 1.073e-04, column average 1.519e-04 kmol/(m3 s kPa);  rich loading 0.349
+      capture at Z = 4 m: 89.1%
+  CFD-verified vs Onda (no reaction): K_G*a 102x higher
+  CFD-verified vs fast-reaction theory: K_G*a -5.2%, height +5.5%
+
+INLET CO2 SWEEP  (height for 90% capture, direct integration)
+  12% CO2: CFD-verified 4.10 m, theory 3.92 m, Onda no reaction 427 m
+  13% CO2: CFD-verified 4.15 m, theory 3.93 m, Onda no reaction 424 m
+  14% CO2: CFD-verified 4.19 m, theory 3.94 m, Onda no reaction 421 m
+  15% CO2: CFD-verified 4.25 m, theory 3.95 m, Onda no reaction 418 m
+
+SENSITIVITY  (one input changed at a time)
+  base         height with depletion 4.15 m,  PFO under-sizes by 5.2%
+  a_w x 0.8    height with depletion 5.18 m,  PFO under-sizes by 5.2%
+  a_w x 1.2    height with depletion 3.46 m,  PFO under-sizes by 5.2%
+  k_L x 0.8    height with depletion 4.23 m,  PFO under-sizes by 7.1%
+  k_L x 1.2    height with depletion 4.09 m,  PFO under-sizes by 4.0%
+  k_G x 0.8    height with depletion 4.25 m,  PFO under-sizes by 4.9%
+  k_G x 1.2    height with depletion 4.08 m,  PFO under-sizes by 5.4%
+  k2 x 0.7     height with depletion 4.81 m,  PFO under-sizes by 4.2%
+  k2 x 1.3     height with depletion 3.73 m,  PFO under-sizes by 6.0%
+  H x 0.8      height with depletion 3.47 m,  PFO under-sizes by 6.6%
+  H x 1.2      height with depletion 4.83 m,  PFO under-sizes by 4.2%
+  D_CO2 x 0.8  height with depletion 4.55 m,  PFO under-sizes by 4.6%
+  D_CO2 x 1.2  height with depletion 3.85 m,  PFO under-sizes by 5.8%
+
+CHECK AGAINST WETTED-WALL DATA  (Dugas & Rochelle 2009, 30 wt% MEA, 40 C)
+  loading 0.252: measured k_g' 3.34e-06, model 1.74e-06 mol/(s m2 Pa)  (-48%)
+  loading 0.351: measured k_g' 1.40e-06, model 1.35e-06 mol/(s m2 Pa)  (-4%)
+  loading 0.432: measured k_g' 7.66e-07, model 9.10e-07 mol/(s m2 Pa)  (+19%)
+
+FIGURES
+  fig1_column, fig2_cfd_profiles, fig3_E_vs_Ha, fig4_KGa_comparison (.png and .pdf)
+
+SELF-CHECK  (this copy of absorber.py vs the reference run)
+  OK  inputs unchanged; all 43 key results match the reference run (largest difference 0.0000%)
+  OK  fluent_outlet_profiles.csv matches the original Fluent export
